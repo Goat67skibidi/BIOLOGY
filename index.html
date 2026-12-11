@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07152f">
+<title>GBIOPAST | Sinh học 11</title>
+<style>
+:root{--bg:#07152f;--panel:rgba(9,24,54,.82);--line:rgba(157,196,255,.22);--text:#f4f7ff;--muted:#b9c9e8;--cyan:#75e4ff;--violet:#a88cff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 110%,#163d72 0%,#0b2148 36%,#050d22 78%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header{display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 16px 12px}
+.logo{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:linear-gradient(145deg,#173c72,#07162e);border:1px solid #7be6ff66;box-shadow:0 0 25px #48caff55}
+.brand{font-size:clamp(27px,6vw,43px);font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,#7deaff,#b7a0ff);background-clip:text;color:transparent;text-shadow:0 0 24px #63cfff33}
+.sub{text-align:center;color:var(--muted);margin:0 12px 25px}
+main{width:min(1000px,calc(100% - 28px));margin:0 auto 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 60px #0005;backdrop-filter:blur(12px)}
+h1,h2,h3{margin-top:0}
+.home-title{text-align:center;font-size:clamp(23px,4vw,32px);margin-bottom:8px}
+.home-desc{text-align:center;color:var(--muted);margin:0 0 25px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{min-height:170px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 12px;border:1px solid #83caff55;border-radius:20px;background:linear-gradient(145deg,#173b6bba,#111c43dd);color:white;cursor:pointer;transition:.2s}
+.tile:hover{transform:translateY(-5px);border-color:var(--cyan);box-shadow:0 10px 32px #41cfff33}
+.tile .emoji{font-size:42px}.tile strong{font-size:18px}.tile small{color:#c1d2ef}
+button{font:inherit}
+.primary,.secondary{border:0;border-radius:12px;padding:12px 19px;font-weight:750;cursor:pointer;transition:.2s}
+.primary{color:#07152f;background:linear-gradient(90deg,#7ceaff,#b6a4ff);box-shadow:0 5px 22px #69dfff33}
+.secondary{color:#eaf2ff;background:#ffffff12;border:1px solid var(--line)}
+.primary:hover,.secondary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.question{border:1px solid var(--line);background:#ffffff09;border-radius:18px;padding:20px;margin:15px 0}
+.q-title{font-weight:750;line-height:1.55;margin-bottom:14px}
+.options{display:grid;gap:9px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;cursor:pointer;line-height:1.45}
+.option:hover{border-color:#80ddff88;background:#5ccfff12}
+.option input{margin-top:4px;accent-color:#75ddff;flex:0 0 auto}
+.tf-grid{display:grid;gap:9px}
+.tf-row{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff18}
+.tf-row span{flex:1;min-width:180px;line-height:1.45}
+.tf-choices{display:flex;gap:12px;white-space:nowrap}
+.tf-choices label{display:flex;gap:5px;align-items:center;cursor:pointer}
+input[type=radio]{accent-color:#79e5ff}
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.hidden{display:none!important}
+.result{text-align:center;padding:20px 0}
+.score{font-size:clamp(48px,10vw,76px);font-weight:950;color:#8beaff;text-shadow:0 0 25px #64dfff55}
+.message{font-size:clamp(22px,5vw,32px);font-weight:900;margin:8px 0 18px}
+.review-item{padding:15px;margin:12px 0;border-radius:14px;background:#ffffff09;border:1px solid var(--line);line-height:1.55}
+.correct{color:#75f0b1}.wrong{color:#ff9caa}.muted{color:var(--muted)}
+.badge{display:inline-block;border-radius:30px;padding:5px 10px;background:#ffffff12;color:#cce7ff;font-size:13px}
+footer{text-align:center;color:#9fb3d8;font-size:13px;padding:20px}
+@media(max-width:680px){.tiles{grid-template-columns:1fr}.tile{min-height:125px;flex-direction:row}.tile .emoji{font-size:35px}.toolbar{align-items:flex-start}.tf-row{display:block}.tf-choices{margin-top:9px}}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<header><div class="logo">🌍</div><div class="brand">GBIOPAST</div></header>
+<p class="sub">NỀN TẢNG ÔN TẬP SINH HỌC 11 · HỌC TẬP VÀ BỨT PHÁ</p>
+<main>
+<section id="home" class="panel">
+<h1 class="home-title">Chọn nội dung ôn tập</h1>
+<p class="home-desc">Chọn một mục bên dưới để bắt đầu.</p>
+<div class="tiles">
+<button type="button" class="tile" onclick="openPage('quiz')"><span class="emoji">🧬</span><strong>ÔN TẬP BÀI 8</strong><small>40 câu · Dinh dưỡng và tiêu hóa</small></button>
+<button type="button" class="tile" onclick="openPage('page2')"><span class="emoji">📚</span><strong>MỤC 2</strong><small>Nội dung sẽ được cập nhật</small></button>
+<button type="button" class="tile" onclick="openPage('page3')"><span class="emoji">🏆</span><strong>MỤC 3</strong><small>Nội dung sẽ được cập nhật</small></button>
+</div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div class="toolbar"><button class="secondary" onclick="openPage('home')">← Trang chủ</button><span class="badge">BÀI 8 · 40 CÂU · THANG ĐIỂM 10</span></div>
+<h2>PHẦN I. TRẮC NGHIỆM 4 LỰA CHỌN</h2>
+<p class="muted">Chọn một đáp án đúng cho mỗi câu. Mỗi câu đúng được 0,2 điểm.</p>
+<div id="mcQuestions"></div>
+<h2 style="margin-top:32px">PHẦN II. TRẮC NGHIỆM ĐÚNG – SAI</h2>
+<p class="muted">Chọn Đúng hoặc Sai cho từng ý. Mỗi ý đúng được 0,1 điểm.</p>
+<div id="tfQuestions"></div>
+<div class="actions"><button class="secondary" onclick="openPage('home')">Thoát bài làm</button><button class="primary" onclick="submitQuiz()">NỘP BÀI & XEM KẾT QUẢ</button></div>
+</section>
+
+<section id="placeholder2" class="panel hidden">
+<div class="toolbar"><button class="secondary" onclick="openPage('home')">← Trang chủ</button><span class="badge">MỤC 2</span></div>
+<h2>📚 MỤC 2 – TRANG ĐANG ĐƯỢC THỰC HIỆN</h2>
+<p class="muted">Bạn đã mở đúng trang Mục 2. Nội dung học tập của mục này đang được xây dựng và sẽ được cập nhật sau.</p>
+<div class="question"><b>Trạng thái:</b> <span class="badge">ĐANG PHÁT TRIỂN</span></div>
+</section>
+
+<section id="placeholder3" class="panel hidden">
+<div class="toolbar"><button class="secondary" onclick="openPage('home')">← Trang chủ</button><span class="badge">MỤC 3</span></div>
+<h2>🏆 MỤC 3 – TRANG ĐANG ĐƯỢC THỰC HIỆN</h2>
+<p class="muted">Bạn đã mở đúng trang Mục 3. Nội dung học tập của mục này đang được xây dựng và sẽ được cập nhật sau.</p>
+<div class="question"><b>Trạng thái:</b> <span class="badge">ĐANG PHÁT TRIỂN</span></div>
+</section>
+
+<section id="results" class="panel hidden">
+<div class="toolbar"><button class="secondary" onclick="openPage('home')">← Trang chủ</button><span class="badge">KẾT QUẢ BÀI LÀM</span></div>
+<div class="result"><div class="muted">ĐIỂM CỦA BẠN</div><div class="score" id="score">0/10</div><div class="message" id="message"></div><p class="muted" id="summary"></p><button class="primary" onclick="showReview()">XEM BÀI LÀM & ĐÁP ÁN</button></div>
+<div id="review" class="hidden"><h2>Chi tiết bài làm</h2><div id="reviewContent"></div></div>
+<div class="actions"><button class="secondary" onclick="openPage('home')">Về trang chủ</button><button class="primary" onclick="retryQuiz()">LÀM LẠI</button></div>
+</section>
+</main>
+<footer>GBIOPAST · Sinh học 11</footer>
+
+<script>
+const mc = [
+["Động vật là sinh vật dị dưỡng vì chúng:",["Tự tổng hợp chất dinh dưỡng nhờ ánh sáng.","Tự tổng hợp chất dinh dưỡng nhờ năng lượng hóa học.","Phải lấy chất dinh dưỡng từ môi trường dưới dạng thức ăn.","Hấp thụ CO₂ và nước để tạo chất hữu cơ."],2],
+["Quá trình dinh dưỡng ở động vật gồm bao nhiêu giai đoạn?",["3 giai đoạn.","4 giai đoạn.","5 giai đoạn.","6 giai đoạn."],2],
+["Trình tự đúng của quá trình dinh dưỡng là:",["Lấy thức ăn → hấp thụ → tiêu hóa → đồng hóa → thải.","Lấy thức ăn → tiêu hóa → hấp thụ → đồng hóa → thải.","Lấy thức ăn → đồng hóa → tiêu hóa → hấp thụ → thải.","Tiêu hóa → lấy thức ăn → hấp thụ → thải → đồng hóa."],1],
+["Tiêu hóa là quá trình:",["Tổng hợp chất hữu cơ.","Biến đổi thức ăn thành chất đơn giản mà cơ thể hấp thụ được.","Tạo ra năng lượng từ thức ăn.","Thải chất cặn bã ra ngoài."],1],
+["Tiêu hóa nội bào diễn ra:",["Bên ngoài cơ thể.","Trong lòng ống tiêu hóa.","Bên trong tế bào nhờ enzyme tiêu hóa.","Trong máu."],2],
+["Enzyme tham gia tiêu hóa nội bào được chứa trong:",["Ribosome.","Lysosome.","Nhân tế bào.","Ti thể."],1],
+["Động vật chưa có cơ quan tiêu hóa lấy thức ăn bằng cách:",["Ăn hút.","Ăn lọc.","Thực bào.","Nhai và nuốt."],2],
+["Động vật có túi tiêu hóa thuộc nhóm:",["Ruột khoang và giun dẹp.","Động vật đơn bào.","Chim và thú.","Chân khớp."],0],
+["Túi tiêu hóa có đặc điểm:",["Có hai lỗ thông.","Có một lỗ thông vừa lấy thức ăn vừa thải chất bã.","Không có enzyme tiêu hóa.","Chỉ tiêu hóa nội bào."],1],
+["Động vật có ống tiêu hóa thực hiện hình thức:",["Tiêu hóa nội bào.","Tiêu hóa ngoại bào.","Tiêu hóa nội bào và ngoại bào.","Không tiêu hóa thức ăn."],1],
+["Hướng tiến hóa của các hình thức tiêu hóa là:",["Ngoại bào → nội bào → nội bào và ngoại bào.","Nội bào → nội bào và ngoại bào → ngoại bào.","Nội bào → ngoại bào → nội bào.","Ngoại bào → nội bào."],1],
+["Bộ phận hấp thụ chất dinh dưỡng chủ yếu ở người là:",["Dạ dày.","Ruột già.","Ruột non.","Thực quản."],2],
+["Chất dinh dưỡng sau khi được hấp thụ ở ruột non chủ yếu đi vào:",["Hệ hô hấp.","Máu và hệ tuần hoàn.","Dạ dày.","Ruột già."],1],
+["Thứ tự đúng của ống tiêu hóa ở người là:",["Miệng → thực quản → dạ dày → ruột non → ruột già → hậu môn.","Miệng → dạ dày → thực quản → ruột già → ruột non.","Miệng → ruột non → dạ dày → ruột già.","Miệng → thực quản → ruột già → dạ dày."],0],
+["Quá trình tiêu hóa hóa học diễn ra chủ yếu ở:",["Thực quản.","Ruột non.","Ruột già.","Hậu môn."],1],
+["Dịch tiêu hóa trong dạ dày người chứa:",["Amylase và HCl.","Pepsin và HCl.","Lipase và H₂SO₄.","Maltase và HCl."],1],
+["Enzyme amylase trong nước bọt có tác dụng:",["Tiêu hóa protein.","Tiêu hóa lipid.","Phân giải tinh bột thành maltose.","Phân giải chất béo."],2],
+["Enzyme pepsin có tác dụng tiêu hóa:",["Protein.","Lipid.","Tinh bột.","Vitamin."],0],
+["Gà nuốt sỏi nhỏ vào dạ dày cơ nhằm:",["Cung cấp calcium.","Tăng tiêu hóa hóa học.","Tăng hiệu quả tiêu hóa cơ học.","Tăng kích thước dạ dày."],2],
+["Động vật nhai lại có dạ dày gồm:",["1 ngăn.","2 ngăn.","3 ngăn.","4 ngăn."],3],
+["Động vật nào sau đây thuộc nhóm nhai lại?",["Ngựa, thỏ.","Trâu, bò, cừu, dê.","Hổ, mèo.","Chó, mèo."],1],
+["Vi sinh vật giúp tiêu hóa cellulose ở động vật nhai lại chủ yếu sống trong:",["Dạ lá sách.","Dạ tổ ong.","Dạ cỏ.","Dạ múi khế."],2],
+["Bộ phận được xem là dạ dày chính thức của động vật nhai lại là:",["Dạ cỏ.","Dạ tổ ong.","Dạ lá sách.","Dạ múi khế."],3],
+["Ở động vật ăn thực vật không nhai lại như ngựa, thỏ, vi sinh vật tiêu hóa cellulose chủ yếu ở:",["Dạ dày.","Manh tràng.","Thực quản.","Miệng."],1],
+["Diều ở chim được hình thành từ:",["Dạ dày.","Ruột non.","Thực quản.","Khoang miệng."],2],
+["Chức năng nào không phải của ruột già?",["Hấp thụ nước.","Hấp thụ một số vitamin.","Hấp thụ chất điện giải.","Hấp thụ glucose là chức năng chủ yếu."],3],
+["Chế độ dinh dưỡng cân bằng là chế độ:",["Giàu protein, ít carbohydrate.","Ít chất béo, nhiều chất đạm.","Cung cấp năng lượng và chất dinh dưỡng vừa đủ, đúng tỉ lệ.","Cung cấp năng lượng thấp hơn nhu cầu cơ thể."],2],
+["Thực phẩm sạch có vai trò:",["Cung cấp chất dinh dưỡng cần thiết và đảm bảo an toàn.","Chỉ cung cấp năng lượng.","Làm tăng nguy cơ ngộ độc.","Không có tác dụng phòng bệnh."],0],
+["Biện pháp phòng tránh bệnh đường tiêu hóa là:",["Ăn thực phẩm không rõ nguồn gốc.","Ăn uống không đúng giờ.","Đảm bảo vệ sinh an toàn thực phẩm và ăn uống khoa học.","Không cần vệ sinh cá nhân."],2],
+["Thiếu hụt hoặc dư thừa chất dinh dưỡng có thể dẫn đến:",["Cơ thể luôn khỏe mạnh.","Rối loạn dinh dưỡng.","Tăng khả năng hấp thụ.","Không ảnh hưởng đến sức khỏe."],1]
+];
+
+const tf = [
+["Quá trình dinh dưỡng ở động vật",["Động vật là sinh vật dị dưỡng.","Dinh dưỡng gồm 5 giai đoạn.","Tiêu hóa là quá trình tổng hợp chất sống từ chất dinh dưỡng.","Đồng hóa giúp cấu tạo cơ thể và dự trữ năng lượng."],[true,true,false,true]],
+["Tiêu hóa nội bào và ngoại bào",["Tiêu hóa nội bào diễn ra bên trong tế bào.","Lysosome chứa enzyme tham gia tiêu hóa nội bào.","Tiêu hóa ngoại bào không có sự tham gia của enzyme.","Tiêu hóa ngoại bào thường kết hợp tiêu hóa cơ học và hóa học."],[true,true,false,true]],
+["Động vật chưa có cơ quan tiêu hóa và có túi tiêu hóa",["Động vật đơn bào tiêu hóa nội bào.","Thủy tức có túi tiêu hóa.","Túi tiêu hóa có hai lỗ thông riêng biệt.","Túi tiêu hóa thực hiện cả tiêu hóa ngoại bào và nội bào."],[true,true,false,true]],
+["Động vật có ống tiêu hóa",["Ống tiêu hóa có hai lỗ thông là miệng và hậu môn.","Thức ăn di chuyển theo một chiều.","Các cơ quan tiêu hóa đều có cấu tạo giống nhau ở mọi loài.","Có sự kết hợp giữa tiêu hóa cơ học và hóa học."],[true,true,false,true]],
+["Tiêu hóa ở người",["Miệng thực hiện tiêu hóa cơ học và hóa học.","Dạ dày tiết pepsin và HCl.","Ruột non là nơi hấp thụ chất dinh dưỡng chủ yếu.","Ruột già là nơi tiêu hóa protein chủ yếu."],[true,true,true,false]],
+["Enzyme tiêu hóa",["Amylase trong nước bọt tham gia tiêu hóa tinh bột.","Pepsin có tác dụng tiêu hóa protein.","Lipase là enzyme do dịch mật tiết ra.","Trypsin do tuyến tụy tiết ra."],[true,true,false,true]],
+["Tiêu hóa ở động vật nhai lại",["Trâu, bò, cừu, dê là động vật nhai lại.","Dạ dày động vật nhai lại có 4 ngăn.","Vi sinh vật trong dạ cỏ giúp tiêu hóa cellulose.","Dạ lá sách là dạ dày chính thức."],[true,true,true,false]],
+["Tiêu hóa ở các nhóm động vật",["Ngựa và thỏ có dạ dày đơn.","Ở ngựa và thỏ, manh tràng phát triển.","Gà có dạ dày cơ giúp tiêu hóa cơ học.","Diều ở chim được hình thành từ dạ dày."],[true,true,true,false]],
+["Dinh dưỡng và thực phẩm",["Nhu cầu dinh dưỡng phụ thuộc vào tuổi và cường độ lao động.","Chế độ dinh dưỡng cân bằng cần cung cấp đủ và đúng tỉ lệ các chất.","Thực phẩm sạch có thể giúp giảm thiểu bệnh tật.","Chỉ cần ăn nhiều protein là có chế độ dinh dưỡng cân bằng."],[true,true,true,false]],
+["Bảo vệ hệ tiêu hóa",["Ăn thực phẩm sạch giúp bảo vệ hệ tiêu hóa.","Tiêu chảy và táo bón là các bệnh liên quan đến hệ tiêu hóa.","Vệ sinh cá nhân góp phần phòng tránh bệnh tiêu hóa.","Ăn thực phẩm không rõ nguồn gốc giúp tăng sức đề kháng."],[true,true,true,false]]
+];
+
+const letters=["A","B","C","D"];
+
+function renderQuestions(){
+ document.getElementById("mcQuestions").innerHTML=mc.map((q,i)=>`<article class="question"><div class="q-title">Câu ${i+1}. ${q[0]}</div><div class="options">${q[1].map((a,j)=>`<label class="option"><input type="radio" name="mc${i}" value="${j}"><span><b>${letters[j]}.</b> ${a}</span></label>`).join("")}</div></article>`).join("");
+ document.getElementById("tfQuestions").innerHTML=tf.map((q,i)=>`<article class="question"><div class="q-title">Câu ${i+1}. ${q[0]}</div><div class="tf-grid">${q[1].map((a,j)=>`<div class="tf-row"><span><b>${"abcd"[j]})</b> ${a}</span><div class="tf-choices"><label><input type="radio" name="tf${i}_${j}" value="true"> Đúng</label><label><input type="radio" name="tf${i}_${j}" value="false"> Sai</label></div></div>`).join("")}</div></article>`).join("");
+}
+
+/* HÀM CHUYỂN TRANG ĐÃ SỬA */
+function openPage(page){
+ const pageMap={
+  home:"home",
+  quiz:"quiz",
+  page2:"placeholder2",
+  page3:"placeholder3",
+  results:"results"
+ };
+ const targetId=pageMap[page];
+ if(!targetId){
+  console.error("Không tìm thấy trang:",page);
+  return;
+ }
+ const pages=["home","quiz","placeholder2","placeholder3","results"];
+ pages.forEach(id=>{
+  const section=document.getElementById(id);
+  if(section) section.classList.toggle("hidden",id!==targetId);
+ });
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function submitQuiz(){
+ let mcCorrect=0,tfCorrect=0,answered=0;
+ const mcAnswers=mc.map((q,i)=>{
+  const v=document.querySelector(`input[name="mc${i}"]:checked`);
+  if(v){answered++;if(Number(v.value)===q[2])mcCorrect++;}
+  return v?Number(v.value):null;
+ });
+ const tfAnswers=tf.map((q,i)=>q[1].map((s,j)=>{
+  const v=document.querySelector(`input[name="tf${i}_${j}"]:checked`);
+  if(v){answered++;const val=v.value==="true";if(val===q[2][j])tfCorrect++;return val;}
+  return null;
+ }));
+ const score=Math.round((mcCorrect*.2+tfCorrect*.1)*10)/10;
+ document.getElementById("score").textContent=score.toFixed(1)+"/10";
+ let msg=score>=10?"GOAT":score>=8?"cinema peak 🙌":score>=5?"Ok tày rồi":score>=3?"cố tí là OK":"nonnnnnn";
+ document.getElementById("message").textContent=msg;
+ document.getElementById("summary").textContent=`Đã trả lời ${answered}/70 ý · Trắc nghiệm: ${mcCorrect}/30 câu · Đúng – sai: ${tfCorrect}/40 ý`;
+ buildReview(mcAnswers,tfAnswers);
+ document.getElementById("review").classList.add("hidden");
+ openPage("results");
+}
+
+function buildReview(ma,ta){
+ let out="";
+ mc.forEach((q,i)=>{
+  const a=ma[i],ok=a===q[2];
+  out+=`<div class="review-item"><b>Câu ${i+1}. ${q[0]}</b><p class="${ok?"correct":"wrong"}">${a===null?"Chưa trả lời":`Bạn chọn ${letters[a]} — ${q[1][a]}`} ${ok?"✓":"✗"}</p><p class="correct">Đáp án đúng: ${letters[q[2]]}. ${q[1][q[2]]}</p></div>`;
+ });
+ out+="<h3>Phần II – Đúng/Sai</h3>";
+ tf.forEach((q,i)=>{
+  out+=`<div class="review-item"><b>Câu ${i+1}. ${q[0]}</b>`;
+  q[1].forEach((s,j)=>{
+   const a=ta[i][j],ok=a===q[2][j];
+   out+=`<p class="${ok?"correct":"wrong"}">${"abcd"[j]}) ${s}<br>Bạn chọn: ${a===null?"Chưa trả lời":a?"Đúng":"Sai"} · Đáp án: ${q[2][j]?"Đúng":"Sai"} ${ok?"✓":"✗"}</p>`;
+  });
+  out+="</div>";
+ });
+ document.getElementById("reviewContent").innerHTML=out;
+}
+function showReview(){
+ document.getElementById("review").classList.remove("hidden");
+ document.getElementById("review").scrollIntoView({behavior:"smooth"});
+}
+function retryQuiz(){
+ document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
+ openPage("quiz");
+}
+renderQuestions();
+</script>
+
+<script>
+(()=>{
+ const c=document.getElementById("fireworks"),ctx=c.getContext("2d");
+ let w,h,rockets=[],sparks=[];
+ const colors=[0,35,55,115,175,205,260,300,330];
+ function resize(){
+  w=c.width=innerWidth*devicePixelRatio;
+  h=c.height=innerHeight*devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  w=innerWidth;h=innerHeight;
+ }
+ addEventListener("resize",resize);resize();
+ function launch(){
+  rockets.push({x:Math.random()*w,y:h+5,vx:(Math.random()-.5)*1.4,vy:-(5+Math.random()*3),target:h*(.16+Math.random()*.48),hue:colors[Math.floor(Math.random()*colors.length)]});
+ }
+ function burst(r){
+  let n=55+Math.floor(Math.random()*45);
+  for(let i=0;i<n;i++){
+   let a=Math.PI*2*i/n,sp=1+Math.random()*4.2;
+   sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:55+Math.random()*35,max:90,hue:(r.hue+Math.random()*55)%360,size:1+Math.random()*2.2});
+  }
+ }
+ function frame(){
+  ctx.fillStyle="rgba(3,9,27,.19)";
+  ctx.fillRect(0,0,w,h);
+  if(Math.random()<.055)launch();
+  rockets=rockets.filter(r=>r.y>r.target);
+  rockets.forEach(r=>{
+   r.x+=r.vx;r.y+=r.vy;r.vy+=.025;
+   ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);
+   ctx.fillStyle=`hsl(${r.hue} 100% 75%)`;ctx.fill();
+   if(r.y<=r.target){burst(r);r.y=-10;}
+  });
+  sparks=sparks.filter(p=>p.life>0);
+  sparks.forEach(p=>{
+   p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.life--;
+   ctx.globalAlpha=Math.max(0,p.life/p.max);
+   ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+   ctx.fillStyle=`hsl(${p.hue} 100% 68%)`;
+   ctx.shadowBlur=12;ctx.shadowColor=ctx.fillStyle;ctx.fill();
+  });
+  ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(frame);
+ }
+ frame();setInterval(launch,850);
+})();
+</script>
+
+<!-- NHẠC NỀN GBIOPAST -->
+<audio id="bgMusic" autoplay loop preload="auto">
+  <source src="audio_converted.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" onclick="toggleMusic()">
+  🔊 Bật âm thanh
+</button>
+
+<style>
+#musicBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 9999;
+  padding: 12px 17px;
+  border: 1px solid #75e4ff;
+  border-radius: 30px;
+  background: #10264a;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px #75e4ff66;
+}
+</style>
+
+<script>
+const music = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+
+function toggleMusic() {
+  if (music.paused) {
+    music.play();
+    musicBtn.textContent = "🔊 Tắt âm thanh";
+  } else {
+    music.pause();
+    musicBtn.textContent = "🔇 Bật âm thanh";
+  }
+}
+
+// Thử tự động phát khi mở trang
+music.play().then(() => {
+  musicBtn.textContent = "🔊 Tắt âm thanh";
+}).catch(() => {
+  musicBtn.textContent = "🔊 Bật âm thanh";
+});
+</script>
+
+</body>
+</html>
